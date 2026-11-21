@@ -187,6 +187,7 @@ export const CONSTELLATIONS = [
   { name: "Perseus", ra: 50, dec: 42, season: "autumn", brightStars: "Algol, Mirfak" },
   { name: "Pegasus", ra: 345, dec: 20, season: "autumn", brightStars: "Great Square" },
   { name: "Aquila", ra: 297, dec: 9, season: "summer", brightStars: "Altair (Summer Triangle)" },
+  { name: "Crux", ra: 187, dec: -60, season: "southern sky", brightStars: "Acrux, Gacrux" },
   { name: "Draco", ra: 270, dec: 65, season: "circumpolar (N)", brightStars: "Thuban, Eltanin" },
 ];
 

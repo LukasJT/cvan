@@ -35,7 +35,7 @@ function persist(coords) {
 }
 
 export default function CVAN() {
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState(initialTab);
   const [showSideAd, setShowSideAd] = useState(false);
   const [coords, setCoords] = useState(null);
   const [now, setNow] = useState(new Date());
@@ -523,6 +523,7 @@ export default function CVAN() {
 
         <footer className="mt-16 pt-6 text-center mono text-xs" style={{ color: "var(--text-subtle)", borderTop: "1px solid var(--panel-border)" }}>
           <nav aria-label="Astronomy guides" className="mb-5 flex flex-wrap justify-center gap-x-5 gap-y-2">
+            <a href="/articles/">Stargazing articles</a>
             <a href="/guides/milky-way/">Milky Way guide</a>
             <a href="/guides/aurora/">Aurora guide</a>
             <a href="/guides/bortle-scale/">Bortle scale</a>
@@ -596,6 +597,14 @@ const DETAIL_TABS = [
   ["faq", "FAQ"],
   ["sources", "Sources"],
 ];
+
+function initialTab() {
+  const requested = new URLSearchParams(window.location.search).get("tab");
+  return [...PRIMARY_TABS, ...DETAIL_TABS].some(([key]) => key === requested)
+    ? requested
+    : "overview";
+}
+
 function TabNav({ tab, setTab }) {
   const [openDetails, setOpenDetails] = useState(false);
   const detailRef = useRef(null);

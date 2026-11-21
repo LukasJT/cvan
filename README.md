@@ -31,6 +31,12 @@ npm run build      # writes dist/
 npm run preview    # serves the built output locally
 ```
 
+The build writes the static article library to `dist/articles/` and includes it
+in `dist/sitemap.xml`. Each line in `content/articles/*.txt` is one guide with
+five pipe-separated fields: URL slug, title, direct answer, observing details,
+and forecast instructions. Keep a published guide's slug stable when editing it. Use
+`npm run build` followed by `npm run preview` to review article changes locally.
+
 ## Deployment to GitHub Pages
 
 This repo deploys automatically via GitHub Actions on every push to `main`,
