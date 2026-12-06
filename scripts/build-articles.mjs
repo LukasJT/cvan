@@ -6,6 +6,7 @@ const brand = 'Celestial Visibility Analysis Network';
 const image = site + '/og-image.png';
 const imageAlt = 'CVAN insignia on a deep blue night-sky background';
 const nasaSky = ['NASA Skywatching FAQ', 'https://science.nasa.gov/skywatching/faq/'];
+const usnoTwilight = ['U.S. Naval Observatory rise, set and twilight definitions', 'https://aa.usno.navy.mil/faq/RST_defs'];
 const noaaOval = ['NOAA auroral oval forecast', 'https://www.spaceweather.gov/products/aurora-30-minute-forecast'];
 const meteorCalendar = ['International Meteor Organization shower calendar', 'https://www.imo.net/calendar/'];
 
@@ -19,7 +20,7 @@ const topics = [
   { key: 'constellations', name: 'Constellations', tab: 'constellations', action: 'Find constellations in your sky',
     sources: [['International Astronomical Union constellation charts', 'https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx']] },
   { key: 'moon', name: 'Moon and twilight', tab: 'moonsun', action: 'Check Moon and twilight times',
-    sources: [['NASA Moon phases', 'https://science.nasa.gov/moon/moon-phases/'], ['U.S. Naval Observatory rise, set and twilight definitions', 'https://aa.usno.navy.mil/faq/RST_defs']] },
+    sources: [['NASA Moon phases', 'https://science.nasa.gov/moon/moon-phases/'], usnoTwilight] },
   { key: 'planets', name: 'Planets', tab: 'solarsystem', action: 'Find planets in your sky',
     relatedTopic: ['comets', 'Comet observing guides'],
     sources: [nasaSky, ['NASA Skywatching', 'https://science.nasa.gov/skywatching/']] },
@@ -35,16 +36,28 @@ const topics = [
     sources: [['NASA Hubble Messier catalog', 'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/'],
       ['NASA Hubble Caldwell catalog', 'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/']] },
   { key: 'binoculars', name: 'Binocular stargazing', tab: 'deepsky', action: 'Explore deep-sky targets',
-    relatedTopic: ['deep-sky', 'Galaxy, nebula and star cluster guides'],
+    relatedTopic: ['telescopes', 'Telescope observing guides'],
     sources: [['NASA Night Sky Network on binoculars', 'https://science.nasa.gov/solar-system/skywatching/night-sky-network/binoculars-a-great-first-telescope/'],
       ['NASA on the Hyades and Pleiades', 'https://science.nasa.gov/solar-system/skywatching/night-sky-network/spot-the-young-stars-of-the-hyades-and-pleiades/'],
       ['NASA Moon viewing tips', 'https://science.nasa.gov/moon/viewing-tips/'],
       ['Nikon center-focus binocular instructions', 'https://imaging.nikon.com/sport-optics/guide/binoculars/using/using_01/']] },
+  { key: 'telescopes', name: 'Telescope observing', tab: 'deepsky', action: 'Explore telescope targets',
+    relatedTopic: ['binoculars', 'Binocular stargazing guides'],
+    sources: [['NASA on telescope magnification', 'https://assets.science.nasa.gov/content/dam/science/hpd/heat/space-math/10Page41.pdf'],
+      ['Celestron finder alignment instructions', 'https://www.celestron.com/blogs/knowledgebase/aligning-your-celestron-finderscope-a-step-by-step-guide'],
+      ['Celestron on eyepieces and diagonals', 'https://www.celestron.com/pages/how-to-choose-the-right-telescope-accessories'],
+      ['NASA Moon viewing tips', 'https://science.nasa.gov/moon/viewing-tips/']] },
   { key: 'dark-skies', name: 'Dark skies and light pollution', tab: 'overview', action: 'Check darkness and cloud cover',
     guide: ['/guides/bortle-scale/', 'The Bortle light pollution scale'],
     sources: [['DarkSky International on light pollution', 'https://darksky.org/resources/faq/'], nasaSky] },
   { key: 'weather', name: 'Weather and viewing conditions', tab: 'overview', action: 'Open tonight’s stargazing forecast',
+    relatedTopic: ['observing-plans', 'Stargazing planning guides'],
     sources: [['Open-Meteo weather forecast data', 'https://open-meteo.com/en/docs'], nasaSky] },
+  { key: 'observing-plans', name: 'Stargazing planning', tab: 'planner', action: 'Open the CVAN Planner',
+    relatedTopic: ['weather', 'Weather and viewing conditions'],
+    sources: [nasaSky, usnoTwilight,
+      ['U.S. Naval Observatory on altitude and azimuth', 'https://aa.usno.navy.mil/faq/alt_az'],
+      ['Astronomical League observing log', 'https://www.astroleague.org/wp-content/uploads/2022/02/Astro-Note-C1-Log-Sheet.pdf']] },
   { key: 'photography', name: 'Night sky photography', tab: 'planner', action: 'Plan a night sky photo',
     sources: [['NASA smartphone astrophotography guide', 'https://science.nasa.gov/solar-system/skywatching/night-sky-network/astrophotography-with-your-smartphone/']] },
 ];
@@ -182,7 +195,7 @@ function list(links) {
 
 function libraryPage(groups) {
   const title = 'Stargazing articles';
-  const description = 'Find practical guides to the Milky Way, northern lights, comets, binocular stargazing and more. Use CVAN’s local forecast to plan your next clear night.';
+  const description = 'Plan your next clear night with practical guides to the Milky Way, northern lights, comets, binoculars, telescopes, and local stargazing conditions.';
   const topicLinks = groups.map(({ key, name }) => link('#' + key, name));
   const sections = groups.map(({ key, name, articles, guide }) => {
     const entries = articles.map((article) => link(articlePath(article), article.title));
