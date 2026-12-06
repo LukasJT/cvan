@@ -4,6 +4,7 @@ const site = 'https://celestialvisibility.com';
 const library = '/articles/';
 const brand = 'Celestial Visibility Analysis Network';
 const image = site + '/og-image.png';
+const imageAlt = 'CVAN insignia on a deep blue night-sky background';
 const nasaSky = ['NASA Skywatching FAQ', 'https://science.nasa.gov/skywatching/faq/'];
 const noaaOval = ['NOAA auroral oval forecast', 'https://www.spaceweather.gov/products/aurora-30-minute-forecast'];
 const meteorCalendar = ['International Meteor Organization shower calendar', 'https://www.imo.net/calendar/'];
@@ -20,12 +21,25 @@ const topics = [
   { key: 'moon', name: 'Moon and twilight', tab: 'moonsun', action: 'Check Moon and twilight times',
     sources: [['NASA Moon phases', 'https://science.nasa.gov/moon/moon-phases/'], ['U.S. Naval Observatory rise, set and twilight definitions', 'https://aa.usno.navy.mil/faq/RST_defs']] },
   { key: 'planets', name: 'Planets', tab: 'solarsystem', action: 'Find planets in your sky',
+    relatedTopic: ['comets', 'Comet observing guides'],
     sources: [nasaSky, ['NASA Skywatching', 'https://science.nasa.gov/skywatching/']] },
+  { key: 'comets', name: 'Comet observing', tab: 'solarsystem', action: 'Open CVAN’s Planets tab',
+    relatedTopic: ['weather', 'Weather and viewing conditions'],
+    sources: [['NASA comet facts', 'https://science.nasa.gov/solar-system/comets/facts/'],
+      ['JPL Horizons ephemeris', 'https://ssd.jpl.nasa.gov/horizons/app.html'],
+      ['JPL Horizons reference manual', 'https://ssd.jpl.nasa.gov/horizons/manual.html']] },
   { key: 'meteors', name: 'Meteor showers', tab: 'overview', action: 'Check local stargazing conditions',
     sources: [meteorCalendar, ['NASA meteors and meteorites', 'https://science.nasa.gov/solar-system/meteors-meteorites/']] },
   { key: 'deep-sky', name: 'Galaxies, nebulae and clusters', tab: 'deepsky', action: 'Check deep-sky visibility',
+    relatedTopic: ['binoculars', 'Binocular stargazing guides'],
     sources: [['NASA Hubble Messier catalog', 'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/'],
       ['NASA Hubble Caldwell catalog', 'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/']] },
+  { key: 'binoculars', name: 'Binocular stargazing', tab: 'deepsky', action: 'Explore deep-sky targets',
+    relatedTopic: ['deep-sky', 'Galaxy, nebula and star cluster guides'],
+    sources: [['NASA Night Sky Network on binoculars', 'https://science.nasa.gov/solar-system/skywatching/night-sky-network/binoculars-a-great-first-telescope/'],
+      ['NASA on the Hyades and Pleiades', 'https://science.nasa.gov/solar-system/skywatching/night-sky-network/spot-the-young-stars-of-the-hyades-and-pleiades/'],
+      ['NASA Moon viewing tips', 'https://science.nasa.gov/moon/viewing-tips/'],
+      ['Nikon center-focus binocular instructions', 'https://imaging.nikon.com/sport-optics/guide/binoculars/using/using_01/']] },
   { key: 'dark-skies', name: 'Dark skies and light pollution', tab: 'overview', action: 'Check darkness and cloud cover',
     guide: ['/guides/bortle-scale/', 'The Bortle light pollution scale'],
     sources: [['DarkSky International on light pollution', 'https://darksky.org/resources/faq/'], nasaSky] },
@@ -58,25 +72,39 @@ async function readArticles(topic) {
 
 function page({ path, title, description, breadcrumbs, heading, body, schema, index = false }) {
   const canonical = site + path;
-  const metadata = JSON.stringify({ '@context': 'https://schema.org', ...schema }).replace(/</g, '\\u003c');
+  const trail = [['/', 'CVAN'], ...breadcrumbs];
+  const breadcrumbSchema = {
+    '@type': 'BreadcrumbList',
+    itemListElement: [...trail, [path, title]].map(([url, name], index) => ({
+      '@type': 'ListItem', position: index + 1, name, item: site + url,
+    })),
+  };
+  const metadata = JSON.stringify({
+    '@context': 'https://schema.org', '@graph': [schema, breadcrumbSchema],
+  }).replace(/</g, '\\u003c');
+  const socialTitle = title + ' | CVAN';
   return [
     '<!doctype html>',
     '<html lang="en">',
     '<head>',
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width, initial-scale=1">',
-    '  <title>' + escape(title) + ' | CVAN</title>',
+    '  <title>' + escape(socialTitle) + '</title>',
     '  <meta name="description" content="' + escape(description) + '">',
+    '  <meta name="robots" content="max-image-preview:large">',
     '  <meta name="theme-color" content="#0d1b3d">',
     '  <meta name="color-scheme" content="dark">',
     '  <link rel="canonical" href="' + canonical + '">',
     '  <link rel="icon" type="image/png" href="/favicon-32.png">',
     '  <meta property="og:type" content="' + (index ? 'website' : 'article') + '">',
     '  <meta property="og:site_name" content="CVAN">',
-    '  <meta property="og:title" content="' + escape(title) + '">',
+    '  <meta property="og:title" content="' + escape(socialTitle) + '">',
     '  <meta property="og:description" content="' + escape(description) + '">',
     '  <meta property="og:url" content="' + canonical + '">',
     '  <meta property="og:image" content="' + image + '">',
+    '  <meta property="og:image:width" content="1200">',
+    '  <meta property="og:image:height" content="630">',
+    '  <meta property="og:image:alt" content="' + imageAlt + '">',
     '  <meta name="twitter:card" content="summary_large_image">',
     '  <link rel="stylesheet" href="/content.css">',
     '  <link rel="stylesheet" href="/article-library.css">',
@@ -84,7 +112,8 @@ function page({ path, title, description, breadcrumbs, heading, body, schema, in
     '  <script defer src="/article-library.js"></script>',
     '</head>',
     '<body>',
-    '  <nav class="breadcrumbs" aria-label="Breadcrumb">' + breadcrumbs + '</nav>',
+    '  <nav class="breadcrumbs" aria-label="Breadcrumb">' +
+      trail.map(([url, name]) => link(url, name)).join(' / ') + '</nav>',
     '  <header class="library-header">',
     '    <h1>' + escape(title) + '</h1>',
     '    ' + heading,
@@ -109,6 +138,10 @@ function articlePage(topic, article, position) {
     .slice(0, 3)
     .map((next) => link(articlePath(next), next.title));
   if (topic.guide) related.push(link(...topic.guide));
+  if (topic.relatedTopic) {
+    const [key, name] = topic.relatedTopic;
+    related.push(link(library + '#' + key, name));
+  }
 
   const useMoon = topic.key === 'photography' && /\bmoon(?:rise)?\b/i.test(title);
   const useAurora = topic.key === 'photography' && /northern lights/i.test(title);
@@ -125,15 +158,17 @@ function articlePage(topic, article, position) {
 
   return page({
     path, title, description,
-    breadcrumbs: link('/', 'CVAN') + ' / ' + link(library, 'Articles') + ' / ' + link(library + '#' + topic.key, topic.name),
+    breadcrumbs: [[library, 'Stargazing articles']],
     heading: '<p class="library-lead">' + escape(answer) + '</p>' + forecastAction,
     body: '<article><h2>What to look for</h2><p>' + escape(details) + '</p>' +
       '<h2>Plan your observation</h2><p>' + escape(forecast) + '</p></article>' +
-      '<nav aria-label="Related articles"><h2>Related articles</h2><ul>' + list(related) + '</ul></nav>' +
+      '<nav aria-label="Related articles"><h2>Related articles</h2><ul>' + list(related) + '</ul>' +
+      '<p>' + link(library + '#' + topic.key, 'Browse all ' + topic.name.toLowerCase() + ' articles') + '</p></nav>' +
       '<section><h2>Sources</h2><ul>' + list(sourceLinks) + '</ul></section>',
     schema: {
-      '@type': 'Article', headline: title, description, image, inLanguage: 'en',
-      author: { '@type': 'Organization', name: brand, url: site + '/' },
+      '@type': 'Article', headline: title, description, inLanguage: 'en',
+      articleSection: topic.name,
+      author: { '@type': 'Organization', name: brand, url: site + '/about/' },
       publisher: { '@type': 'Organization', name: brand, url: site + '/',
         logo: { '@type': 'ImageObject', url: site + '/icon-512.png' } },
       mainEntityOfPage: site + path,
@@ -147,7 +182,7 @@ function list(links) {
 
 function libraryPage(groups) {
   const title = 'Stargazing articles';
-  const description = 'Find out what you can see tonight, how to locate celestial objects, and how to use CVAN’s local forecasts to plan your next night outside.';
+  const description = 'Find practical guides to the Milky Way, northern lights, comets, binocular stargazing and more. Use CVAN’s local forecast to plan your next clear night.';
   const topicLinks = groups.map(({ key, name }) => link('#' + key, name));
   const sections = groups.map(({ key, name, articles, guide }) => {
     const entries = articles.map((article) => link(articlePath(article), article.title));
@@ -157,7 +192,7 @@ function libraryPage(groups) {
   });
   return page({
     path: library, title, description, index: true,
-    breadcrumbs: link('/', 'CVAN') + ' / <span aria-current="page">Articles</span>',
+    breadcrumbs: [],
     heading: '<p class="library-lead">' + escape(description) + '</p>' +
       '<div id="article-search" hidden><label for="article-query">Find an article</label>' +
       '<input type="search" id="article-query" placeholder="Try Orion or northern lights">' +
