@@ -11,8 +11,25 @@
   max-width: 65ch;
   font-size: 1.16rem;
 }
-.library-main article > p {
+.library-main article p {
   max-width: 70ch;
+}
+.article-photo {
+  margin: 1.5rem 0 0;
+}
+.article-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 520px;
+  object-fit: contain;
+  background: var(--bg-base);
+  border: 1px solid var(--panel-border);
+}
+.article-photo figcaption {
+  margin-top: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
 }
 .library-main a:hover {
   text-underline-offset: 0.2em;

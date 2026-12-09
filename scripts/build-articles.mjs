@@ -1,10 +1,11 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { illustratedArticles } from '../content/illustrated-articles.mjs';
 
 const site = 'https://celestialvisibility.com';
 const library = '/articles/';
 const brand = 'Celestial Visibility Analysis Network';
-const image = site + '/og-image.png';
-const imageAlt = 'CVAN insignia on a deep blue night-sky background';
+const defaultPreview = { path: '/og-image.png', width: 1200, height: 630,
+  alt: 'CVAN insignia on a deep blue night-sky background' };
 const nasaSky = ['NASA Skywatching FAQ', 'https://science.nasa.gov/skywatching/faq/'];
 const usnoTwilight = ['U.S. Naval Observatory rise, set and twilight definitions', 'https://aa.usno.navy.mil/faq/RST_defs'];
 const noaaOval = ['NOAA auroral oval forecast', 'https://www.spaceweather.gov/products/aurora-30-minute-forecast'];
@@ -73,7 +74,7 @@ const link = (href, label, className = '') =>
 
 async function readArticles(topic) {
   const raw = await readFile(new URL('../content/articles/' + topic.key + '.txt', import.meta.url), 'utf8');
-  return raw.trim().split(/\r?\n/).map((line, index) => {
+  const shortArticles = raw.trim().split(/\r?\n/).map((line, index) => {
     const fields = line.split('|').map((field) => field.trim());
     const [slug, title, answer, details, forecast] = fields;
     if (fields.length !== 5 || fields.some((field) => !field) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
@@ -81,9 +82,10 @@ async function readArticles(topic) {
     }
     return { slug, title, answer, details, forecast };
   });
+  return [...illustratedArticles.filter((article) => article.topic === topic.key), ...shortArticles];
 }
 
-function page({ path, title, description, breadcrumbs, heading, body, schema, index = false }) {
+function page({ path, title, description, breadcrumbs, heading, body, schema, photo = defaultPreview, index = false }) {
   const canonical = site + path;
   const trail = [['/', 'CVAN'], ...breadcrumbs];
   const breadcrumbSchema = {
@@ -114,10 +116,10 @@ function page({ path, title, description, breadcrumbs, heading, body, schema, in
     '  <meta property="og:title" content="' + escape(socialTitle) + '">',
     '  <meta property="og:description" content="' + escape(description) + '">',
     '  <meta property="og:url" content="' + canonical + '">',
-    '  <meta property="og:image" content="' + image + '">',
-    '  <meta property="og:image:width" content="1200">',
-    '  <meta property="og:image:height" content="630">',
-    '  <meta property="og:image:alt" content="' + imageAlt + '">',
+    '  <meta property="og:image" content="' + escape(site + photo.path) + '">',
+    '  <meta property="og:image:width" content="' + photo.width + '">',
+    '  <meta property="og:image:height" content="' + photo.height + '">',
+    '  <meta property="og:image:alt" content="' + escape(photo.alt) + '">',
     '  <meta name="twitter:card" content="summary_large_image">',
     '  <link rel="stylesheet" href="/content.css">',
     '  <link rel="stylesheet" href="/article-library.css">',
@@ -141,14 +143,15 @@ function page({ path, title, description, breadcrumbs, heading, body, schema, in
   ].join('\n');
 }
 
-function articlePage(topic, article, position) {
-  const { title, answer, details, forecast } = article;
+function articlePage(topic, article, position, bySlug) {
+  const { title, answer, details, forecast, photo, sections } = article;
   const path = articlePath(article);
   const description = answer.length <= 170 ? answer : answer.slice(0, 166).replace(/ \S*$/, '') + '…';
-  const related = topic.articles
+  const nearbyArticles = topic.articles
     .slice(position + 1)
     .concat(topic.articles.slice(0, position))
-    .slice(0, 3)
+    .slice(0, 3);
+  const related = (article.related ? article.related.map((slug) => bySlug.get(slug)) : nearbyArticles)
     .map((next) => link(articlePath(next), next.title));
   if (topic.guide) related.push(link(...topic.guide));
   if (topic.relatedTopic) {
@@ -159,7 +162,7 @@ function articlePage(topic, article, position) {
   const useMoon = topic.key === 'photography' && /\bmoon(?:rise)?\b/i.test(title);
   const useAurora = topic.key === 'photography' && /northern lights/i.test(title);
   const useMilkyWay = topic.key === 'photography' && /milky way/i.test(title);
-  const tab = useMoon ? 'moonsun' : useAurora ? 'aurora' : useMilkyWay ? 'milkyway' : topic.tab;
+  const tab = article.tab ?? (useMoon ? 'moonsun' : useAurora ? 'aurora' : useMilkyWay ? 'milkyway' : topic.tab);
   const action = tab === topic.tab ? topic.action : topics.find((item) => item.tab === tab).action;
   const forecastAction = link(forecastLink(tab), action, 'cta');
   const sources = useMoon
@@ -167,19 +170,26 @@ function articlePage(topic, article, position) {
     : useAurora ? [...topic.sources, noaaOval]
     : /meteor shower/i.test(title) && topic.key === 'photography' ? [...topic.sources, meteorCalendar]
     : topic.sources;
-  const sourceLinks = sources.map(([label, url]) => link(url, label));
+  const sourceLinks = (article.sources ?? sources).map(([label, url]) => link(url, label));
+  const figure = photo ? '<figure class="article-photo"><img src="' + escape(photo.path) +
+    '" alt="' + escape(photo.alt) + '" width="' + photo.width + '" height="' + photo.height +
+    '" decoding="async"><figcaption>' + escape(photo.caption) + ' ' +
+    link(photo.source, photo.credit) + '</figcaption></figure>' : '';
+  const articleSections = sections ?? [['What to look for', details], ['Plan your observation', forecast]];
+  const content = articleSections.map(([name, paragraph]) =>
+    '<section><h2>' + escape(name) + '</h2><p>' + escape(paragraph) + '</p></section>').join('\n');
 
   return page({
-    path, title, description,
+    path, title, description, photo,
     breadcrumbs: [[library, 'Stargazing articles']],
     heading: '<p class="library-lead">' + escape(answer) + '</p>' + forecastAction,
-    body: '<article><h2>What to look for</h2><p>' + escape(details) + '</p>' +
-      '<h2>Plan your observation</h2><p>' + escape(forecast) + '</p></article>' +
+    body: '<article>' + figure + content + '</article>' +
       '<nav aria-label="Related articles"><h2>Related articles</h2><ul>' + list(related) + '</ul>' +
-      '<p>' + link(library + '#' + topic.key, 'Browse all ' + topic.name.toLowerCase() + ' articles') + '</p></nav>' +
+      '<p>' + link(library + '#' + topic.key, 'All articles on ' + topic.name.toLowerCase()) + '</p></nav>' +
       '<section><h2>Sources</h2><ul>' + list(sourceLinks) + '</ul></section>',
     schema: {
       '@type': 'Article', headline: title, description, inLanguage: 'en',
+      ...(photo && { image: site + photo.path }),
       articleSection: topic.name,
       author: { '@type': 'Organization', name: brand, url: site + '/about/' },
       publisher: { '@type': 'Organization', name: brand, url: site + '/',
@@ -225,8 +235,18 @@ const writePage = async (path, html) => {
 
 const groups = await Promise.all(topics.map(async (topic) => ({ ...topic, articles: await readArticles(topic) })));
 const articles = groups.flatMap(({ articles }) => articles);
-if (new Set(articles.map(({ slug }) => slug)).size !== articles.length) throw new Error('Duplicate article URL slug.');
+const bySlug = new Map(articles.map((article) => [article.slug, article]));
+if (bySlug.size !== articles.length) throw new Error('Duplicate article URL slug.');
 if (new Set(articles.map(({ title }) => title.toLowerCase())).size !== articles.length) throw new Error('Duplicate article title.');
+await Promise.all(illustratedArticles.map(async (article) => {
+  if (!bySlug.has(article.slug) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug)) {
+    throw new Error('Invalid topic or slug for illustrated article: ' + article.slug);
+  }
+  for (const slug of article.related) {
+    if (!bySlug.has(slug) || slug === article.slug) throw new Error(article.slug + ': invalid related article ' + slug);
+  }
+  await access(new URL(article.photo.path.slice(1), dist));
+}));
 
 const sitemapPath = new URL('sitemap.xml', dist);
 const sitemap = await readFile(sitemapPath, 'utf8');
@@ -236,7 +256,7 @@ const entries = [library, ...articles.map(articlePath)].map((path) => '  <url><l
 await Promise.all([
   writePage(library, libraryPage(groups)),
   ...groups.flatMap((topic) => topic.articles.map((article, index) =>
-    writePage(articlePath(article), articlePage(topic, article, index)))),
+    writePage(articlePath(article), articlePage(topic, article, index, bySlug)))),
   writeFile(sitemapPath, sitemap.replace('</urlset>', entries.join('\n') + '\n</urlset>')),
 ]);
 console.log('Built ' + articles.length + ' articles, the article library and sitemap entries.');
