@@ -1,4 +1,5 @@
 import { targetGuides, targetPhotos } from './target-guides.mjs';
+import { fieldGuides, fieldPhotos } from './field-guides.mjs';
 
 const nasa = 'https://science.nasa.gov/';
 const skywatching = ['NASA Skywatching FAQ', nasa + 'skywatching/faq/'];
@@ -12,6 +13,7 @@ const nexstar = ['Celestron NexStar 127SLT specifications', 'https://www.celestr
 
 const photos = {
   ...targetPhotos,
+  ...fieldPhotos,
   jupiter: { width: 1013, height: 900, alt: 'Jupiter’s orange Great Red Spot ringed by turbulent white and cream clouds',
     caption: 'Juno’s close-up of the Great Red Spot shows the storm’s structure. At the eyepiece it is a small oval within Jupiter’s bands.',
     credit: 'NASA/JPL-Caltech/SwRI/MSSS/Björn Jónsson', source: nasa + 'resource/jupiters-great-red-spot-in-true-color/' },
@@ -181,6 +183,7 @@ export const illustratedArticles = [
     sources: [smartphone, observeJupiter],
   },
   ...targetGuides,
+  ...fieldGuides,
 ].map(({ image, ...article }) => {
   const photo = photos[image];
   if (!photo) throw new Error(article.slug + ': unknown photo ' + image);
