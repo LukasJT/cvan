@@ -1,3 +1,5 @@
+import { targetGuides, targetPhotos } from './target-guides.mjs';
+
 const nasa = 'https://science.nasa.gov/';
 const skywatching = ['NASA Skywatching FAQ', nasa + 'skywatching/faq/'];
 const planetParades = ['NASA on planet visibility and alignments', nasa + 'solar-system/skywatching/planetary-alignments-and-planet-parades/'];
@@ -9,6 +11,7 @@ const classic = ['Sky-Watcher Classic 200P specifications', 'https://www.skywatc
 const nexstar = ['Celestron NexStar 127SLT specifications', 'https://www.celestron.com/products/nexstar-127slt-computerized-telescope'];
 
 const photos = {
+  ...targetPhotos,
   jupiter: { width: 1013, height: 900, alt: 'Jupiter’s orange Great Red Spot ringed by turbulent white and cream clouds',
     caption: 'Juno’s close-up of the Great Red Spot shows the storm’s structure. At the eyepiece it is a small oval within Jupiter’s bands.',
     credit: 'NASA/JPL-Caltech/SwRI/MSSS/Björn Jónsson', source: nasa + 'resource/jupiters-great-red-spot-in-true-color/' },
@@ -177,7 +180,9 @@ export const illustratedArticles = [
     related: ['how-to-see-jupiter-through-a-telescope', 'why-do-planets-look-blurry-in-my-telescope', 'which-telescope-eyepiece-should-i-start-with'],
     sources: [smartphone, observeJupiter],
   },
-].map(({ image, ...article }) => ({
-  ...article,
-  photo: { ...photos[image], path: '/article-images/' + image + '.jpg' },
-}));
+  ...targetGuides,
+].map(({ image, ...article }) => {
+  const photo = photos[image];
+  if (!photo) throw new Error(article.slug + ': unknown photo ' + image);
+  return { ...article, photo: { ...photo, path: '/article-images/' + image + '.jpg' } };
+});

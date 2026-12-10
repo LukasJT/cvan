@@ -171,10 +171,11 @@ function articlePage(topic, article, position, bySlug) {
     : /meteor shower/i.test(title) && topic.key === 'photography' ? [...topic.sources, meteorCalendar]
     : topic.sources;
   const sourceLinks = (article.sources ?? sources).map(([label, url]) => link(url, label));
+  const photoLicense = photo?.license ? ' · ' + link(photo.license[1], photo.license[0]) : '';
   const figure = photo ? '<figure class="article-photo"><img src="' + escape(photo.path) +
     '" alt="' + escape(photo.alt) + '" width="' + photo.width + '" height="' + photo.height +
     '" decoding="async"><figcaption>' + escape(photo.caption) + ' ' +
-    link(photo.source, photo.credit) + '</figcaption></figure>' : '';
+    link(photo.source, photo.credit) + photoLicense + '</figcaption></figure>' : '';
   const articleSections = sections ?? [['What to look for', details], ['Plan your observation', forecast]];
   const content = articleSections.map(([name, paragraph]) =>
     '<section><h2>' + escape(name) + '</h2><p>' + escape(paragraph) + '</p></section>').join('\n');

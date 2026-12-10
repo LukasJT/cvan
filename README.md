@@ -37,9 +37,10 @@ five pipe-separated fields: URL slug, title, direct answer, observing details,
 and forecast instructions. Keep a published guide's slug stable when editing it. Use
 `npm run build` followed by `npm run preview` to review article changes locally.
 
-Longer guides with photos live in `content/illustrated-articles.mjs`. Add the
+Longer guides with photos live in `content/illustrated-articles.mjs` and
+`content/target-guides.mjs`. Add the
 optimized image under `public/article-images/` and record its dimensions, alt
-text, caption, credit, and source URL. The article build adds the guide to its
+text, caption, credit, source URL, and license when applicable. The article build adds the guide to its
 topic, sitemap, and related links. Only use images that allow editorial reuse.
 
 ## Deployment to GitHub Pages
